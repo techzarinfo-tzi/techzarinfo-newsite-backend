@@ -1,10 +1,19 @@
-import { requiredText, mongoId } from "./common.js";
+import { requiredText, optionalText, mongoId } from "./common.js";
 
 const MESSAGE_MAX = 100000;
+const TAG_MAX = 40;
+
+// Optional job-card tags (experience, work mode, employment type)
+const tags = [
+  optionalText("experience", TAG_MAX),
+  optionalText("workMode", TAG_MAX),
+  optionalText("employmentType", TAG_MAX),
+];
 
 export const create = [
   requiredText("title", "title is required", 300),
   requiredText("message", "Message is required", MESSAGE_MAX),
+  ...tags,
 ];
 
 export const update = [
@@ -13,6 +22,7 @@ export const update = [
     .isLength({ min: 6 })
     .withMessage("Title must be at least 6 chars long"),
   requiredText("message", "Message is required", MESSAGE_MAX),
+  ...tags,
 ];
 
 export const getById = [mongoId("id")];

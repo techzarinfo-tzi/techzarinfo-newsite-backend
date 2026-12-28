@@ -67,10 +67,14 @@ const config = {
     uploads: path.join(rootDir, "public/uploads"),
     public: path.join(rootDir, "public"),
     emailViews: path.join(rootDir, "src/views/emails"),
+    // Job applicants' résumés. Outside public/ on purpose: they are personal data, downloaded
+    // only through the admin-only /job-applications/:id/resume route.
+    resumes: path.join(rootDir, "storage/resumes"),
   },
 
   upload: {
     maxFileSizeBytes: 5 * 1024 * 1024,
+    maxResumeBytes: 10 * 1024 * 1024,
   },
 };
 

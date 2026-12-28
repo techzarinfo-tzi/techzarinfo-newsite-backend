@@ -4,6 +4,8 @@ package-lock.json
 
 # user uploads
 /public/uploads
+# job applicants' résumés: private, served only to signed-in admins
+/storage
 
 # environment / secrets
 .env

@@ -34,10 +34,18 @@
         <th style="display:inline-flex;padding: 5px;">Service</th>
         <td style="display:inline-flex;padding: 5px;">{{service}}</td>
     </tr>
+    {{#if message}}
     <tr class="p-5" style="display:block;padding: 5px;">
         <th style="display:inline-flex;padding: 5px;">Message</th>
         <td style="display:inline-flex;padding: 5px;">{{message}}</td>
     </tr>
+    {{/if}}
+    {{#each detailsList}}
+    <tr class="p-5" style="display:block;padding: 5px;">
+        <th style="display:inline-flex;padding: 5px;">{{label}}</th>
+        <td style="display:inline-flex;padding: 5px;">{{value}}</td>
+    </tr>
+    {{/each}}
     </tbody>
   </table>
   <!-- Latest compiled and minified JavaScript -->

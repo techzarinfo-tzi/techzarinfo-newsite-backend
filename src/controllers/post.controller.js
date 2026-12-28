@@ -5,6 +5,7 @@ import config from "../config/index.js";
 import Post from "../models/Post.js";
 import { discardUpload } from "../middleware/upload.js";
 import asyncHandler from "../utils/asyncHandler.js";
+import { actorName, notify } from "../services/notification.service.js";
 
 const newestFirst = { _id: -1 };
 
@@ -39,7 +40,14 @@ export const create = asyncHandler(async (req, res) => {
     return res.status(409).json({ message: "Title Already Exists", status: 0 });
   }
 
-  await Post.create({ ...fields, image: req.file.filename });
+  const post = await Post.create({ ...fields, image: req.file.filename });
+  notify({
+    type: "post",
+    title: "Blog post published",
+    description: `${actorName(req.user)} published "${post.title}"`,
+    link: `/posts/${post._id}`,
+    actor: req.user,
+  });
   return res.status(200).json({
     message: "Your post saved successfully",
     status: 1,
@@ -60,6 +68,13 @@ export const update = asyncHandler(async (req, res) => {
   await post.save();
 
   if (req.file && oldImage !== post.image) deleteImage(oldImage);
+  notify({
+    type: "post",
+    title: "Blog post updated",
+    description: `${actorName(req.user)} updated "${post.title}"`,
+    link: `/posts/${post._id}`,
+    actor: req.user,
+  });
 
   return res.status(200).json({
     message: "Your post updated successfully",
@@ -125,5 +140,12 @@ export const remove = asyncHandler(async (req, res) => {
     return res.status(404).json({ status: 0, message: "Not found" });
   }
   deleteImage(post.image);
+  notify({
+    type: "post",
+    title: "Blog post deleted",
+    description: `${actorName(req.user)} deleted "${post.title}"`,
+    link: "/posts",
+    actor: req.user,
+  });
   return res.status(200).json({ status: 1, message: "deleted Successfully" });
 });

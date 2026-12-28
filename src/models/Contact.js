@@ -24,6 +24,13 @@ const contactSchema = new mongoose.Schema(
     message: {
       type: String,
     },
+    // Any other fields the form sent (company, fleet size, page...), as field name -> text, in the
+    // order they were sent. See utils/extraFields.js.
+    details: {
+      type: Map,
+      of: String,
+      default: undefined,
+    },
   },
   {
     timestamps: true,

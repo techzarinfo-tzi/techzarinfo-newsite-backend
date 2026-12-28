@@ -6,6 +6,7 @@ import User from "../models/User.js";
 import { sendPasswordReset } from "../services/mail.service.js";
 import { signToken } from "../middleware/auth.js";
 import asyncHandler from "../utils/asyncHandler.js";
+import { actorName, notify } from "../services/notification.service.js";
 
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour
 
@@ -38,6 +39,14 @@ export const register = asyncHandler(async (req, res) => {
     name,
     email,
     password: await User.hashPassword(password),
+  });
+  // The very first account is created without a signed-in admin (req.user is unset then)
+  notify({
+    type: "admin_user",
+    title: "New admin account",
+    description: req.user ? `${actorName(req.user)} added ${name} (${email})` : `${name} (${email}) created the first admin account`,
+    link: "/users",
+    actor: req.user,
   });
   return res.status(200).json({
     message: "Your request sent successfully",

@@ -22,6 +22,13 @@ const storage = multer.diskStorage({
   },
 });
 
+const imageFilter = (req, file, cb) => {
+  if (!IMAGE_TYPES[file.mimetype]) {
+    return cb(new ApiError(400, "Only JPG, PNG, WEBP or GIF images are allowed"));
+  }
+  cb(null, true);
+};
+
 export const upload = multer({
   storage,
   limits: {
@@ -29,17 +36,30 @@ export const upload = multer({
     files: 1,
     fields: 20,
   },
-  fileFilter: (req, file, cb) => {
-    if (!IMAGE_TYPES[file.mimetype]) {
-      return cb(new ApiError(400, "Only JPG, PNG, WEBP or GIF images are allowed"));
-    }
-    cb(null, true);
+  fileFilter: imageFilter,
+});
+
+// Several images in one request (e.g. a batch of Culture photos under one title), each checked
+// like a single upload
+export const MAX_BATCH_FILES = 20;
+export const uploadMany = multer({
+  storage,
+  limits: {
+    fileSize: config.upload.maxFileSizeBytes,
+    files: MAX_BATCH_FILES,
+    fields: 20,
   },
+  fileFilter: imageFilter,
 });
 
 // Removes an uploaded file that won't be used (e.g. the request failed validation)
 export const discardUpload = (file) => {
   if (file) fs.unlink(file.path, () => {});
+};
+
+// The same for every file of a multi-file upload
+export const discardUploads = (files) => {
+  if (Array.isArray(files)) files.forEach(discardUpload);
 };
 
 // Parses a multipart form whose file (if any) isn't stored

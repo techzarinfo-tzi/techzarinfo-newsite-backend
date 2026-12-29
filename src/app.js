@@ -27,7 +27,6 @@ app.use(
 );
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: false, limit: "1mb" }));
-app.use(apiLimiter);
 
 const IMAGE_SIGNATURES = [
   { type: "image/jpeg", bytes: [0xff, 0xd8, 0xff] },
@@ -75,6 +74,8 @@ app.use(
   })
 );
 
+// After /uploads so images are not rate limited
+app.use(apiLimiter);
 app.use("/", routes);
 app.use(express.static(config.paths.public, { dotfiles: "deny", index: false }));
 

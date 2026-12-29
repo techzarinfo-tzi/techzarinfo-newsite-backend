@@ -56,6 +56,14 @@ const config = {
     ),
   },
 
+  // The Next.js website, told to refresh its cached blog/careers/culture data after an admin
+  // change (POST <internalUrl>/api/revalidate). Both are optional: if either is missing the
+  // refresh is skipped and the website catches up on its normal cache time.
+  website: {
+    internalUrl: (process.env.WEBSITE_INTERNAL_URL || "").trim().replace(/\/+$/, ""),
+    revalidateSecret: process.env.REVALIDATE_SECRET || "",
+  },
+
   mail: {
     service: process.env.MAIL_SERVICE || "gmail",
     user: required("MAIL_USER"),

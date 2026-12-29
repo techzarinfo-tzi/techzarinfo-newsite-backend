@@ -6,6 +6,7 @@ import CulturePhoto from "../models/CulturePhoto.js";
 import { discardUpload, discardUploads } from "../middleware/upload.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { actorName, notify } from "../services/notification.service.js";
+import { refreshWebsite } from "../services/website.service.js";
 
 const newestFirst = { _id: -1 };
 
@@ -29,6 +30,7 @@ export const create = asyncHandler(async (req, res) => {
     image: req.file.filename,
     published: data.published === undefined ? true : toBool(data.published),
   });
+  refreshWebsite("culture");
   notify({
     type: "culture",
     title: photo.published ? "Culture photo published" : "Culture photo saved as draft",
@@ -57,6 +59,7 @@ export const createMany = asyncHandler(async (req, res) => {
     discardUploads(files);
     throw err;
   }
+  refreshWebsite("culture");
   const count = `${photos.length} ${photos.length === 1 ? "photo" : "photos"}`;
   notify({
     type: "culture",
@@ -84,6 +87,7 @@ export const update = asyncHandler(async (req, res) => {
   if (data.published !== undefined) photo.published = toBool(data.published);
   if (req.file) photo.image = req.file.filename;
   await photo.save();
+  refreshWebsite("culture");
   if (req.file && oldImage !== photo.image) deleteImage(oldImage);
   const change = wasPublished === photo.published ? "updated" : photo.published ? "published" : "unpublished";
   notify({
@@ -107,6 +111,7 @@ export const remove = asyncHandler(async (req, res) => {
   if (!photo) {
     return res.status(404).json({ status: 0, message: "Not found" });
   }
+  refreshWebsite("culture");
   deleteImage(photo.image);
   notify({
     type: "culture",

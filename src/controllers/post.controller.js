@@ -6,6 +6,7 @@ import Post from "../models/Post.js";
 import { discardUpload } from "../middleware/upload.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { actorName, notify } from "../services/notification.service.js";
+import { refreshWebsite } from "../services/website.service.js";
 
 const newestFirst = { _id: -1 };
 
@@ -41,6 +42,7 @@ export const create = asyncHandler(async (req, res) => {
   }
 
   const post = await Post.create({ ...fields, image: req.file.filename });
+  refreshWebsite("posts");
   notify({
     type: "post",
     title: "Blog post published",
@@ -66,6 +68,7 @@ export const update = asyncHandler(async (req, res) => {
   post.set(postFields(req));
   if (req.file) post.image = req.file.filename;
   await post.save();
+  refreshWebsite("posts");
 
   if (req.file && oldImage !== post.image) deleteImage(oldImage);
   notify({
@@ -139,6 +142,7 @@ export const remove = asyncHandler(async (req, res) => {
   if (!post) {
     return res.status(404).json({ status: 0, message: "Not found" });
   }
+  refreshWebsite("posts");
   deleteImage(post.image);
   notify({
     type: "post",

@@ -1,6 +1,7 @@
 import Career from "../models/Career.js";
 import asyncHandler from "../utils/asyncHandler.js";
 import { actorName, notify } from "../services/notification.service.js";
+import { refreshWebsite } from "../services/website.service.js";
 
 // The optional job-card tags; a field left out of the request is left unchanged on update.
 const tagFields = (body) => {
@@ -14,6 +15,7 @@ const tagFields = (body) => {
 export const create = asyncHandler(async (req, res) => {
   const { title, message } = req.body;
   const career = await Career.create({ title, message, ...tagFields(req.body) });
+  refreshWebsite("careers");
   notify({
     type: "career",
     title: "Job opening published",
@@ -48,6 +50,7 @@ export const update = asyncHandler(async (req, res) => {
   if (!career) {
     return res.status(404).json({ message: "Career not found", status: 0 });
   }
+  refreshWebsite("careers");
   notify({
     type: "career",
     title: "Job opening updated",
@@ -66,6 +69,7 @@ export const remove = asyncHandler(async (req, res) => {
   if (!career) {
     return res.status(404).json({ status: 0, message: "Not found" });
   }
+  refreshWebsite("careers");
   notify({
     type: "career",
     title: "Job opening deleted",

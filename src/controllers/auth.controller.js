@@ -54,6 +54,21 @@ export const register = asyncHandler(async (req, res) => {
   });
 });
 
+// Admin: every admin account, newest first. Only name and email are read (password and reset
+// fields are never selected); the created date comes from the document id, as the schema has no
+// timestamps.
+export const listAdmins = asyncHandler(async (req, res) => {
+  const users = await User.find({}, { name: 1, email: 1 }).sort({ _id: -1 }).lean();
+  const data = users.map((u) => ({
+    _id: u._id,
+    name: u.name,
+    email: u.email,
+    createdAt: u._id.getTimestamp(),
+    isYou: String(u._id) === String(req.user._id),
+  }));
+  return res.json({ status: 1, data });
+});
+
 export const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
 

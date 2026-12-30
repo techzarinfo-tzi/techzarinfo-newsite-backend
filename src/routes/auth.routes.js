@@ -9,6 +9,7 @@ const router = Router();
 
 // Admin: the admin accounts (name, email, created date; never passwords)
 router.get("/admin-users", verifyToken, auth.listAdmins);
+router.post("/admin-users/:id/delete", verifyToken, rules.removeAdmin, validate, auth.removeAdmin);
 router.post("/store-register", verifyTokenUnlessNoUsers, rules.register, validate, auth.register);
 router.post("/store-login", loginLimiter, rules.login, validate, auth.login);
 router.post("/forgot-password", passwordResetLimiter, rules.forgotPassword, validate, auth.forgotPassword);

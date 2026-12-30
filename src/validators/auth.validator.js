@@ -1,5 +1,5 @@
 import { body, param } from "express-validator";
-import { requiredText, email } from "./common.js";
+import { requiredText, email, mongoId } from "./common.js";
 
 const emailOptions = { gmail_remove_dots: false };
 
@@ -28,3 +28,5 @@ export const resetPassword = [
   param("token", "Reset link is invalid or has expired").isHexadecimal().isLength({ min: 64, max: 64 }),
   newPassword(),
 ];
+
+export const removeAdmin = [mongoId("id")];

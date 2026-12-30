@@ -69,6 +69,28 @@ export const listAdmins = asyncHandler(async (req, res) => {
   return res.json({ status: 1, data });
 });
 
+// Admin: delete another admin account. You can't delete your own account (so nobody locks
+// themselves out mid-session) or the last remaining one. Their sign-in stops working at once:
+// verifyToken looks the account up on every request.
+export const removeAdmin = asyncHandler(async (req, res) => {
+  if (String(req.params.id) === String(req.user._id)) {
+    return res.status(400).json({ status: 0, message: "You can't delete your own account" });
+  }
+  if ((await User.countDocuments()) <= 1) {
+    return res.status(400).json({ status: 0, message: "The last admin account can't be deleted" });
+  }
+  const user = await User.findByIdAndDelete(req.params.id);
+  if (!user) return res.status(404).json({ status: 0, message: "Not found" });
+  notify({
+    type: "admin_user",
+    title: "Admin account deleted",
+    description: `${actorName(req.user)} deleted ${user.name} (${user.email})`,
+    link: "/users",
+    actor: req.user,
+  });
+  return res.json({ status: 1, message: "deleted Successfully" });
+});
+
 export const login = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
 
